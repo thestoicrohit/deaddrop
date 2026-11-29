@@ -425,6 +425,21 @@ function PhotosTab({ capsule, capsules, items, unlocked, memoryKey, ensureMemory
   const [thumbs, setThumbs]       = useState({})
   const [preview, setPreview]     = useState(null)
 
+  // Download + decrypt one photo. The public IPFS gateway is slow (several
+  // seconds) and occasionally flaky, so retry once before giving up.
+  const loadPhoto = async (it, key) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const bytes = await fetchAndDecrypt(it.cid, key)
+        return URL.createObjectURL(new Blob([bytes]))
+      } catch (err) {
+        if (err?.name === 'OperationError') throw err // wrong key: retrying won't help
+        if (attempt >= 1) throw err
+        await new Promise((r) => setTimeout(r, 1500))
+      }
+    }
+  }
+
   useEffect(() => {
     if (!unlocked || !memoryKey) return
     let cancelled = false
@@ -432,10 +447,9 @@ function PhotosTab({ capsule, capsules, items, unlocked, memoryKey, ensureMemory
       const idKey = it.id.toString()
       if (thumbs[idKey]) return
       try {
-        const bytes = await fetchAndDecrypt(it.cid, memoryKey)
-        const url = URL.createObjectURL(new Blob([bytes]))
+        const url = await loadPhoto(it, memoryKey)
         if (!cancelled) setThumbs((t) => ({ ...t, [idKey]: url }))
-      } catch { /* leave thumbnail blank on failure */ }
+      } catch { /* thumbnail stays blank; clicking it retries */ }
     })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -463,10 +477,26 @@ function PhotosTab({ capsule, capsules, items, unlocked, memoryKey, ensureMemory
     }
   }
 
-  const openPreview = (it) => {
+  const openPreview = async (it) => {
     if (!unlocked) { toast('🔒 Sealed until the unlock date.', { icon: '⏰' }); return }
-    const url = thumbs[it.id.toString()]
-    if (!url) { toast.error('Still decrypting — try again in a moment.'); return }
+    const idKey = it.id.toString()
+    let url = thumbs[idKey]
+    if (!url) {
+      // Not loaded yet (or the background load failed): load it now.
+      const key = memoryKey || await ensureMemoryKey()
+      if (!key) return
+      const t = toast.loading('Unlocking photo…')
+      try {
+        url = await loadPhoto(it, key)
+        setThumbs((m) => ({ ...m, [idKey]: url }))
+        toast.dismiss(t)
+      } catch (err) {
+        toast.error(err?.name === 'OperationError'
+          ? "Couldn't unlock this photo — it was added from a different wallet."
+          : "Couldn't download this photo right now. Please try again.", { id: t })
+        return
+      }
+    }
     setPreview({ name: it.label, url, type: it.label?.split('.').pop() })
   }
 
