@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useAccount, useSignMessage } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { useAppStore } from '@/store/useAppStore'
 import { useTranslation } from '@/lib/translations'
 import {
@@ -54,6 +54,7 @@ const COVER_GRADIENTS = [
 
 import { DEMO_CAPSULES, DEMO_NOTICE } from '@/lib/demoData'
 import { tok } from '@/lib/themePalette'
+import { useDerivedKey } from '@/lib/keyring'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function tsToDate(ts) {
@@ -798,7 +799,6 @@ function CreateCapsuleModal({ capsules, circles, onClose }) {
 export default function MemorySpacePage() {
   const navigate = useNavigate()
   const { isConnected, address } = useAccount()
-  const { signMessageAsync } = useSignMessage()
   const { lang } = useAppStore()
   const tr = useTranslation(lang)
 
@@ -808,33 +808,16 @@ export default function MemorySpacePage() {
   const [filter, setFilter]         = useState(null)
   const [selectedId, setSelectedId] = useState(null)
   const [showCreate, setShowCreate] = useState(false)
-  const [memoryKey, setMemoryKey]   = useState(null)
-  const [unlocking, setUnlocking]   = useState(false)
-
-  // The derived key is only valid for the wallet that signed it — clear it on
-  // an account switch so a stale key doesn't silently fail to decrypt the
-  // newly-connected wallet's own capsules (see PrivateSafePage for the same fix).
-  const unlockedForRef = useRef(null)
-  useEffect(() => {
-    if (memoryKey && unlockedForRef.current && unlockedForRef.current !== address) {
-      setMemoryKey(null)
-    }
-    unlockedForRef.current = address
-  }, [address])
+  // One signature per visit (shared keyring); it resets itself on an account
+  // switch, idle timeout or "Lock".
+  const { key: memoryKey, ensure, unlocking } = useDerivedKey(MEMORY_MESSAGE, deriveMemoryKey)
 
   const ensureMemoryKey = async () => {
-    if (memoryKey) return memoryKey
-    setUnlocking(true)
     try {
-      const signature = await signMessageAsync({ message: MEMORY_MESSAGE })
-      const key = await deriveMemoryKey(signature)
-      setMemoryKey(key)
-      return key
+      return await ensure()
     } catch {
       toast.error('Signature declined — content stays sealed.')
       return null
-    } finally {
-      setUnlocking(false)
     }
   }
 

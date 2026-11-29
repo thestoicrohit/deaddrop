@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useAccount, useSignMessage } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { useAppStore } from '@/store/useAppStore'
 import { useSafe, SAFE_CATEGORY } from '@/hooks/useSafe'
 import { useTranslation } from '@/lib/translations'
@@ -16,6 +16,7 @@ import SideDecorCanvas from '@/components/ui/SideDecorCanvas'
 import { DEMO_SAFE_SECTIONS, DEMO_NOTICE } from '@/lib/demoData'
 import { tok } from '@/lib/themePalette'
 import { friendlyError } from '@/lib/friendlyError'
+import { useDerivedKey, cachedSignature } from '@/lib/keyring'
 
 // ── Tiny UID (local-only, for unsaved form rows before they exist on-chain) ──
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4)
@@ -952,39 +953,18 @@ export default function PrivateSafePage() {
   const { lang } = useAppStore()
   const tr = useTranslation(lang)
   const { address, isConnected } = useAccount()
-  const { signMessageAsync } = useSignMessage()
-  const safe = useSafe()
-
-  const [showLock, setShowLock] = useState(true)
-  const [safeKey, setSafeKey] = useState(null)
-  const [unlocking, setUnlocking] = useState(false)
-
-  // The derived key is only valid for the wallet that signed it. Without this,
-  // switching MetaMask accounts mid-session keeps decrypting the new wallet's
-  // on-chain entries with the old wallet's key — every label/value fails to
-  // decrypt silently instead of re-prompting for a fresh signature.
-  const unlockedForRef = useRef(null)
-  useEffect(() => {
-    if (safeKey && unlockedForRef.current && unlockedForRef.current !== address) {
-      setSafeKey(null)
-      setShowLock(true)
-    }
-    unlockedForRef.current = address
-  }, [address])
+  // One signature per visit (shared keyring) — coming back to the Safe in the
+  // same visit skips the lock animation and the wallet popup.
+  const { key: safeKey, ensure, unlocking } = useDerivedKey(SAFE_MESSAGE, deriveSafeKey)
+  const [showLock, setShowLock] = useState(() => !cachedSignature(address, SAFE_MESSAGE))
 
   const handleSignToUnlock = async () => {
-    setUnlocking(true)
     try {
-      const signature = await signMessageAsync({ message: SAFE_MESSAGE })
-      const key = await deriveSafeKey(signature)
-      setSafeKey(key)
+      await ensure()
     } catch (err) {
       toast.error(friendlyError(err, 'Signature rejected — cannot unlock safe.'))
-    } finally {
-      setUnlocking(false)
     }
   }
-
   const SECTIONS = safeKey ? [
     { icon: '🔐', titleKey: 'safe.sections.keys',      delay: 0.05, content: <CryptoKeys safe={safe} safeKey={safeKey} /> },
     { icon: '📄', titleKey: 'safe.sections.docs',      delay: 0.10, content: <DocumentsSection safe={safe} safeKey={safeKey} /> },

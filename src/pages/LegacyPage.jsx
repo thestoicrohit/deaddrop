@@ -6,6 +6,7 @@ import { useTranslation }      from '@/lib/translations'
 import { useDeadDrop }         from '@/hooks/useDeadDrop'
 import { useKeyRegistry, fetchPublicKey } from '@/hooks/useKeyRegistry'
 import { useAccount, useSignMessage, usePublicClient } from 'wagmi'
+import { signOnce } from '@/lib/keyring'
 import { formatEther }         from 'viem'
 import { hexlify, getBytes }   from 'ethers'
 import { format, differenceInDays } from 'date-fns'
@@ -166,7 +167,7 @@ export default function LegacyPage() {
     if (!isConnected) { toast.error('Connect your wallet first.'); return }
     setIsRegisteringKey(true)
     try {
-      const signature = await signMessageAsync({ message: IDENTITY_MESSAGE })
+      const signature = await signOnce(address, IDENTITY_MESSAGE, signMessageAsync)
       const { publicKey64 } = deriveIdentityKeyPair(signature)
       keyReg.registerPublicKey(hexlify(publicKey64))
     } catch (err) {

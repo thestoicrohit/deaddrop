@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useAccount, useSignMessage, usePublicClient } from 'wagmi'
+import { useAccount, usePublicClient } from 'wagmi'
+import { useDerivedKey } from '@/lib/keyring'
 import { hexlify, getBytes } from 'ethers'
 import {
   useCircles, useCircle, useCircleMembers, useCircleFiles, useIsMemberOf, CIRCLE_ROLE,
@@ -143,37 +144,19 @@ function FilePreview({ file, onClose }) {
 // only ever see ciphertext.
 function SharedVault({ circleId, isMember, members, files, circles }) {
   const { address } = useAccount()
-  const { signMessageAsync } = useSignMessage()
   const publicClient = usePublicClient()
   const keyReg = useKeyRegistry()
 
   const fileInputRef = useRef(null)
-  const [identity, setIdentity]       = useState(null)
   const [uploading, setUploading]     = useState(false)
   const [registering, setRegistering] = useState(false)
   const [decryptingId, setDecryptingId] = useState(null)
   const [preview, setPreview]         = useState(null)
 
-  // The derived keypair is only valid for the wallet that signed it — clear
-  // it on an account switch so decrypt/unwrap calls don't keep using the
-  // previous wallet's private key against the new wallet's identity.
-  const identityForRef = useRef(null)
-  useEffect(() => {
-    if (identity && identityForRef.current && identityForRef.current !== address) {
-      setIdentity(null)
-    }
-    identityForRef.current = address
-  }, [address])
-
   const list = files || []
 
-  async function ensureIdentity() {
-    if (identity) return identity
-    const signature = await signMessageAsync({ message: IDENTITY_MESSAGE })
-    const kp = deriveIdentityKeyPair(signature)
-    setIdentity(kp)
-    return kp
-  }
+  // One signature per visit (shared keyring).
+  const { ensure: ensureIdentity } = useDerivedKey(IDENTITY_MESSAGE, deriveIdentityKeyPair)
 
   const handleRegisterKey = async () => {
     setRegistering(true)

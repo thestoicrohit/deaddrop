@@ -10,6 +10,7 @@ import Navbar from '@/components/layout/Navbar'
 import SettingsPanel from '@/components/ui/SettingsPanel'
 import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import AIAssistant from '@/components/ui/AIAssistant'
+import LockButton from '@/components/ui/LockButton'
 
 // Pages
 import EntryPage from '@/pages/EntryPage'
@@ -133,6 +134,7 @@ export default function App() {
           <AppRoutes />
         </div>
         <SettingsPanel />
+        <LockButton />
       </MotionConfig>
 
       <Toaster
