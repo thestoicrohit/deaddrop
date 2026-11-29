@@ -664,6 +664,7 @@ export default function EntryPage() {
 
           {/* Data overlay cards */}
           <div className="absolute top-[14%] right-7 z-20 flex flex-col gap-2.5">
+            <p className="font-sora text-[9px] tracking-[0.2em] uppercase text-right pr-1" style={{ color: 'rgba(var(--c-4-rgb),0.45)' }}>Example vault</p>
             {DATA_CARDS.map((card) => (
               <motion.div key={card.label}
                 className="px-3.5 py-2.5 rounded-xl"

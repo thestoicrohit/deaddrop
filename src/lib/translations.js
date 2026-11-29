@@ -49,9 +49,9 @@ export const t = {
       noRecovery: "There's no password reset. If you lose access to this wallet, your vault and everything in it are unrecoverable.",
     },
     ai: {
-      title: 'Vault Assistant',
-      placeholder: 'Ask me anything about your vault...',
-      suggested: ['Find memories from 2022', "What's in my family vault?", 'Generate my memory portrait'],
+      title: 'Vault helper',
+      placeholder: 'Ask about your check-in, capsules, safe…',
+      suggested: ['When is my next check-in?', 'Who are my beneficiaries?', "What's in my safe?"],
     },
     claim: {
       title: 'Someone left something for you.',
@@ -110,7 +110,7 @@ export const t = {
     ai: {
       title: 'वॉल्ट सहायक',
       placeholder: 'अपने वॉल्ट के बारे में कुछ भी पूछें...',
-      suggested: ['2022 की यादें खोजें', 'मेरे परिवार के वॉल्ट में क्या है?', 'मेरा मेमोरी पोर्ट्रेट बनाएं'],
+      suggested: ['मेरा अगला चेक-इन कब है?', 'मेरे उत्तराधिकारी कौन हैं?', 'मेरे सेफ में क्या है?'],
     },
     claim: {
       title: 'किसी ने आपके लिए कुछ छोड़ा है।',

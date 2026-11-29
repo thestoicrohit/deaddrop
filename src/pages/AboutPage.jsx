@@ -6,9 +6,9 @@ import { useTranslation } from '@/lib/translations'
 import SideDecorCanvas from '@/components/ui/SideDecorCanvas'
 import { tok } from '@/lib/themePalette'
 const STATS_COUNTERS = [
-  { value: 50000000000, label: 'Unclaimed Crypto',   prefix: '$', display: '$50B+' },
-  { value: 2000000000,  label: 'Photos Deleted Yearly', prefix: '', display: '2B+' },
-  { value: 400000000,   label: 'Unbanked Indians',    prefix: '', display: '400M+' },
+  { value: 256, label: 'bit encryption, applied on your device', prefix: '' },
+  { value: 7,   label: 'day minimum grace period before anything is released', prefix: '' },
+  { value: 0,   label: 'copies of your key kept by us', prefix: '' },
 ]
 
 const STORAGE_TYPES = [
@@ -17,8 +17,6 @@ const STORAGE_TYPES = [
   { icon: '💌', label: 'Letters' },
   { icon: '₿',  label: 'Crypto Keys' },
   { icon: '📄', label: 'Documents' },
-  { icon: '🎵', label: 'Playlists' },
-  { icon: '🖼️', label: 'Art & NFTs' },
   { icon: '🔐', label: 'Passwords' },
 ]
 
@@ -44,7 +42,7 @@ function CounterCard({ value, label, prefix }) {
     if (n >= 1e9) return `${prefix}${(n/1e9).toFixed(0)}B+`
     if (n >= 1e6) return `${prefix}${(n/1e6).toFixed(0)}M+`
     if (n >= 1e3) return `${prefix}${(n/1e3).toFixed(0)}K+`
-    return `${prefix}${n}+`
+    return `${prefix}${n}`
   }
 
   return (
@@ -68,8 +66,8 @@ function CounterCard({ value, label, prefix }) {
 const HOW_IT_WORKS = [
   { step: 1, icon: '🔐', title: 'Connect Your Wallet', desc: 'Your wallet address is your identity. No username. No password. Just your keys.' },
   { step: 2, icon: '📦', title: 'Create a Capsule', desc: 'Add photos, voice notes, letters, documents. Everything encrypted before it leaves your browser.' },
-  { step: 3, icon: '⛓️', title: 'Minted on Chain', desc: 'Every file becomes an NFT. Every capsule is a permanent CID on IPFS. Nothing can delete it.' },
-  { step: 4, icon: '🕊️', title: 'Your Legacy Triggers', desc: 'Chainlink detects inactivity. After your grace period, beneficiaries receive everything you left.' },
+  { step: 3, icon: '⛓️', title: 'Recorded on Ethereum', desc: 'The locked file is stored on IPFS, and its address is written to Ethereum, where nobody can quietly change it.' },
+  { step: 4, icon: '🕊️', title: 'If you go quiet', desc: 'If you stop checking in, a grace period begins. When it ends, the people you named can open what you left them.' },
 ]
 
 const PROFILE_TYPES = [
@@ -81,12 +79,10 @@ const PROFILE_TYPES = [
 
 const COMPARISON = [
   { feature: 'You own your data',                     cloud: false, dd: true },
-  { feature: 'No terms of service',                   cloud: false, dd: true },
   { feature: 'Cryptographic proof of ownership',      cloud: false, dd: true },
   { feature: 'Legacy transfer without lawyers',       cloud: false, dd: true },
-  { feature: 'Survives the company closing',          cloud: false, dd: true },
+  { feature: 'Contracts keep running if we shut down', cloud: false, dd: true },
   { feature: 'Encrypted before upload',               cloud: false, dd: true },
-  { feature: 'Works without internet',                cloud: false, dd: true },
   { feature: 'Bilingual (EN + Hindi)',                cloud: false, dd: true },
 ]
 
@@ -184,7 +180,7 @@ export default function AboutPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            The scale of the problem
+            By the numbers
           </motion.h2>
           <div className="flex flex-col sm:flex-row gap-6">
             {STATS_COUNTERS.map((s, i) => (

@@ -25,8 +25,8 @@ import { notDeployedMsg } from '@/lib/notDeployed'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const ORG_TYPES = [
-  { type: 'University', icon: '🎓', description: 'Issue verified degree certificates and transcripts as NFTs. Students keep their credentials forever — no registrar required.', features: ['Degree NFTs', 'Transcript Verification', 'Student ID Hashing', 'Alumni Network'], color: '#4a9e6a', prefix: 'DEG' },
-  { type: 'Company',    icon: '🏢', description: 'Issue equity documents, offer letters, and employment records as tamper-proof NFTs. Permanent. Unforgeable.', features: ['Equity Docs NFT', 'Offer Letters', 'Employee Records', 'Board Resolutions'], color: 'var(--c-4)', prefix: 'EMP' },
+  { type: 'University', icon: '🎓', description: 'Issue degree certificates and transcripts as NFTs in your students’ wallets. Anyone can check they came from you, without calling the registrar.', features: ['Degree certificates', 'Transcripts', 'Merit awards', 'Checkable by anyone'], color: '#4a9e6a', prefix: 'DEG' },
+  { type: 'Company',    icon: '🏢', description: 'Issue offer letters, employment records and equity documents as NFTs. Once issued, nobody can quietly edit them, and anyone can see who issued them.', features: ['Offer letters', 'Employment records', 'Equity documents', 'Checkable by anyone'], color: 'var(--c-4)', prefix: 'EMP' },
 ]
 
 const CRED_TYPES = {
@@ -362,7 +362,7 @@ export default function OrganizationsPage() {
 
         {/* CTA */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="glass-card p-10 text-center" style={{ borderColor: 'rgba(var(--c-4-rgb),0.3)' }}>
-          <h2 className="font-sora font-bold text-2xl mb-3" style={{ color: 'var(--c-4)' }}>Issue credentials that last forever.</h2>
+          <h2 className="font-sora font-bold text-2xl mb-3" style={{ color: 'var(--c-4)' }}>Credentials people can actually check.</h2>
           <p className="font-inter text-sm mb-6 max-w-lg mx-auto" style={{ color: 'var(--c-4)' }}>
             Students and employees keep their records even if your institution closes.
           </p>

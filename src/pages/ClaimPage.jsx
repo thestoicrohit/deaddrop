@@ -216,7 +216,7 @@ function VerificationStep({ onVerify }) {
   )
 }
 
-// ── AI Memory Portrait — generated from live on-chain data ────────────────────
+// ── Vault summary — a template filled from live on-chain data (no AI) ────────────────────
 function generatePortrait(ownerAddr, circles, capsules, safeEntries, info, cids) {
   const short = `${ownerAddr.slice(0, 6)}…${ownerAddr.slice(-4)}`
   const circleCount   = circles?.length   ?? 0
@@ -273,8 +273,8 @@ function MemoryPortrait({ ownerAddr, circles, capsules, safeEntries, info, cids,
   return (
     <div className="glass-card p-6" style={{ borderColor: 'rgba(var(--c-4-rgb),0.3)' }}>
       <div className="flex items-center gap-3 mb-4">
-        <span className="badge-cobalt">AI Memory Portrait</span>
-        <span className="font-inter text-xs" style={{ color: 'var(--c-4)' }}>Generated from the blockchain record</span>
+        <span className="badge-cobalt">Vault summary</span>
+        <span className="font-inter text-xs" style={{ color: 'var(--c-4)' }}>Written from what the blockchain records</span>
       </div>
       {isLoading ? (
         <div className="flex items-center gap-2">
@@ -434,7 +434,7 @@ function ReleasePortal({ ownerAddr }) {
         ))}
       </div>
 
-      {/* AI Memory Portrait */}
+      {/* Vault summary */}
       <MemoryPortrait
         ownerAddr={ownerAddr}
         circles={circles}

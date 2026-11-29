@@ -13,6 +13,7 @@ import { CAPSULES_ADDRESS, CAPSULES_ABI } from '@/lib/contracts/capsules'
 import { formatDistanceToNow, format, differenceInDays } from 'date-fns'
 import toast from 'react-hot-toast'
 import { tok } from '@/lib/themePalette'
+import ReminderSignup from '@/components/ui/ReminderSignup'
 
 // ── Greeting ──────────────────────────────────────────────────────────────────
 function greeting(name) {
@@ -300,7 +301,7 @@ const CAPSULE_TYPE_ICON = {
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function DashboardPage() {
   const navigate = useNavigate()
-  const { isConnected } = useAccount()
+  const { isConnected, address } = useAccount()
   const {
     displayName, safePin, onboardingChecklistDone, dismissOnboardingChecklist,
   } = useAppStore()
@@ -532,6 +533,7 @@ export default function DashboardPage() {
                     >
                       {dd.isPending ? 'Confirm in MetaMask…' : dd.isConfirming ? 'Confirming…' : "I'm still here"}
                     </motion.button>
+                    <ReminderSignup key={address} />
                   </>
                 )}
               </motion.div>

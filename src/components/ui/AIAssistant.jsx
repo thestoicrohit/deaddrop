@@ -34,72 +34,64 @@ function formatThreshold(seconds) {
   return `${days} day${days !== 1 ? 's' : ''}`
 }
 
-// Context-aware responses based on keywords in the user's message. All data
-// is read from on-chain contracts via the hooks in src/hooks/ — there is no
-// local mock data anymore. Private Safe entries are encrypted client-side, so
-// only counts (not contents) are available here.
+// Quick answers about the connected vault. This is a simple keyword helper,
+// not an AI: it only says things it can read from the user's own on-chain data
+// (via the hooks in src/hooks/). Private Safe entries are encrypted, so only
+// counts are available here.
+const HELP = 'I can tell you about your check-in, beneficiaries, capsules, circles or safe. Try one of the questions below.'
+
 const getResponse = (msg, { capsules, circles, vaultExists, vaultInfo, beneficiaryData, safeCounts, displayName }) => {
-  const m = msg.toLowerCase()
+  const m = ` ${msg.toLowerCase()} `
+  const has = (...words) => words.some((w) => m.includes(w))
 
-  if (m.includes('capsule') || m.includes('memory')) {
-    const count = capsules?.length || 0
-    const latest = capsules?.[0]
-    return `You have ${count} memory capsule${count !== 1 ? 's' : ''}${latest ? `. The most recent is "${latest.title}".` : '.'} Want me to help you create a new one or search through them?`
-  }
-
-  if (m.includes('circle') || m.includes('profile') || m.includes('family') || m.includes('group')) {
-    const count = circles?.length || 0
-    return `You're in ${count} circle${count !== 1 ? 's' : ''}${count > 0 ? ` — ${circles.map(p => p.name).join(', ')}` : ''}. Each circle has its own shared vault and memory space, all on-chain.`
-  }
-
-  if (m.includes('ping') || m.includes('alive') || m.includes('inactivity') || m.includes('legacy')) {
-    if (!vaultExists) {
-      return `You haven't created your legacy vault yet. Head to the Legacy page to set an inactivity threshold and beneficiaries on-chain.`
-    }
+  if (has('ping', 'चेक-इन', 'check-in', 'check in', 'checkin', 'alive', 'due', 'inactiv', 'deadline')) {
+    if (!vaultExists) return 'You haven’t set up your vault yet. Go to Inheritance to choose how long you can go quiet and who receives what.'
     const threshold = formatThreshold(vaultInfo?.inactivityThreshold)
     if (vaultInfo?.lastPing) {
-      const lastDate = new Date(Number(vaultInfo.lastPing) * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-      const nextDate = new Date((Number(vaultInfo.lastPing) + Number(vaultInfo.inactivityThreshold)) * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-      return `Your inactivity threshold is ${threshold}. Last ping was ${lastDate}. Next ping due by ${nextDate}. You're safe — go to Legacy settings to ping now and reset the clock.`
+      const opts = { day: 'numeric', month: 'short', year: 'numeric' }
+      const lastDate = new Date(Number(vaultInfo.lastPing) * 1000).toLocaleDateString('en-IN', opts)
+      const nextDate = new Date((Number(vaultInfo.lastPing) + Number(vaultInfo.inactivityThreshold)) * 1000).toLocaleDateString('en-IN', opts)
+      return `You last checked in on ${lastDate}. Your next check-in is due by ${nextDate} (every ${threshold}). Press “I’m still here” on the Dashboard to reset it.`
     }
-    return `Your legacy settings control what happens if you go inactive. Head to the Legacy page to configure your inactivity threshold, beneficiaries, and final message.`
+    return 'Your check-in settings live on the Inheritance page.'
   }
 
-  if (m.includes('safe') || m.includes('vault') || m.includes('key') || m.includes('password') || m.includes('document')) {
-    const { cryptoKeys = 0, passwords = 0, documents = 0, photos = 0 } = safeCounts || {}
-    return `Your private vault holds: ${cryptoKeys} crypto key${cryptoKeys !== 1 ? 's' : ''}, ${passwords} password${passwords !== 1 ? 's' : ''}, ${documents} document${documents !== 1 ? 's' : ''}, and ${photos} photo${photos !== 1 ? 's' : ''}. Entries are AES-256 encrypted client-side before being written on-chain.`
-  }
-
-  if (m.includes('portrait') || m.includes('ai') || m.includes('generate')) {
-    return `I can generate an AI Memory Portrait from your capsules — a visual story of your memories. Select a capsule and tap "AI Portrait ✨" to begin. Based on ${capsules?.length || 0} capsules across your vault.`
-  }
-
-  if (m.includes('beneficiar') || m.includes('heir') || m.includes('inherit')) {
+  if (has('beneficiar', 'उत्तराधिकारी', 'heir', 'inherit', 'who gets', 'family')) {
     const names  = beneficiaryData?.names  || []
     const shares = beneficiaryData?.shares || []
     if (names.length > 0) {
       const list  = names.map((n, i) => `${n || 'Unnamed'} (${(Number(shares[i] || 0) / 100).toFixed(0)}%)`).join(', ')
-      const total = shares.reduce((s, b) => s + Number(b || 0), 0) / 100
-      return `You have ${names.length} beneficiar${names.length > 1 ? 'ies' : 'y'}: ${list}. Total: ${total}%. Update these on the Legacy page.`
+      return `You’ve named ${names.length} ${names.length > 1 ? 'people' : 'person'}: ${list}. You can change this on the Inheritance page.`
     }
-    return `You haven't set up beneficiaries yet. Head to the Legacy page to assign who receives your vault when the time comes.`
+    return 'You haven’t named anyone yet. Do it on the Inheritance page.'
   }
 
-  if (m.includes('hello') || m.includes('hi ') || m.includes('hey') || m.includes('help')) {
-    return `Hello${displayName ? `, ${displayName}` : ''}. I'm your vault assistant. I can help you find memories, check your legacy status, review your safe contents, or tell you about your circles. What would you like to explore?`
+  if (has('capsule', 'memor', 'photo', 'letter')) {
+    const count = capsules?.length || 0
+    const latest = capsules?.[0]
+    return count
+      ? `You have ${count} memory capsule${count !== 1 ? 's' : ''}. The newest is “${latest.title}”. Open Memories to see them.`
+      : 'You don’t have any memory capsules yet. Open Memories and press “Create Capsule”.'
   }
 
-  // Default responses
-  const defaults = [
-    `I found ${capsules?.length || 0} memory capsules in your vault. The most recent is "${capsules?.[0]?.title || 'unnamed'}". Want me to open it?`,
-    `Your ${circles?.length || 0} circle${(circles?.length || 0) !== 1 ? 's' : ''} ha${(circles?.length || 0) !== 1 ? 've' : 's'} files and memories shared across members, all on-chain. Check the Profiles page to see activity.`,
-    `Your inactivity threshold is set to ${vaultExists ? formatThreshold(vaultInfo?.inactivityThreshold) : 'not configured yet'}. Ping the Legacy page to reset the clock and stay active.`,
-    `Your private safe has ${(safeCounts?.cryptoKeys || 0) + (safeCounts?.passwords || 0) + (safeCounts?.documents || 0) + (safeCounts?.photos || 0)} encrypted entries. Content is encrypted client-side before it ever touches the chain.`,
-    `I can generate a Memory Portrait from your capsules using AI — visual stories of your life. Try tapping "AI Portrait ✨" on any capsule.`,
-  ]
-  return defaults[Math.floor(Math.random() * defaults.length)]
+  if (has('circle', 'group', 'shared')) {
+    const count = circles?.length || 0
+    return count
+      ? `You’re in ${count} circle${count !== 1 ? 's' : ''}: ${circles.map((p) => p.name).join(', ')}.`
+      : 'You’re not in any circles yet. Open Circles to start one.'
+  }
+
+  if (has('safe', 'सेफ', 'key', 'password', 'document', 'seed')) {
+    const { cryptoKeys = 0, passwords = 0, documents = 0, photos = 0 } = safeCounts || {}
+    return `Your safe holds ${cryptoKeys} key${cryptoKeys !== 1 ? 's' : ''}, ${passwords} password${passwords !== 1 ? 's' : ''}, ${documents} document${documents !== 1 ? 's' : ''} and ${photos} photo${photos !== 1 ? 's' : ''}. Everything in it is locked on your device before it’s stored, so I can only see counts.`
+  }
+
+  if (has(' hello', ' hi ', ' hey', 'help')) {
+    return `Hi${displayName ? ` ${displayName}` : ''}. ${HELP}`
+  }
+
+  return `Sorry, I didn’t catch that. ${HELP}`
 }
-
 export default function AIAssistant() {
   const { aiOpen, setAiOpen, lang, aiMessages, addAiMessage, clearAiMessages, displayName } = useAppStore()
   const { myCapsules } = useCapsules()
@@ -121,6 +113,11 @@ export default function AIAssistant() {
 
   const storeCtx = { capsules: myCapsules, circles: myCircles, vaultExists, vaultInfo, beneficiaryData, safeCounts, displayName }
 
+  // Older versions saved a greeting that promised more than this helper does.
+  useEffect(() => {
+    if (aiMessages[0]?.content?.startsWith("Hello. I'm watching")) clearAiMessages()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (aiOpen) setTimeout(() => inputRef.current?.focus(), 300)
   }, [aiOpen])
@@ -138,7 +135,7 @@ export default function AIAssistant() {
     setInput('')
     setTyping(true)
 
-    await new Promise((r) => setTimeout(r, 900 + Math.random() * 700))
+    await new Promise((r) => setTimeout(r, 250))
     setTyping(false)
 
     const res = getResponse(msg, storeCtx)
@@ -162,7 +159,7 @@ export default function AIAssistant() {
         whileTap={{ scale: 0.92 }}
         animate={aiOpen ? { rotate: 45 } : { rotate: 0 }}
         transition={{ duration: 0.3 }}
-        title="AI Vault Assistant"
+        title="Vault helper"
       >
         <span className="text-lg" style={{ color: 'var(--c-5)' }}>{aiOpen ? '✕' : '✦'}</span>
       </motion.button>
@@ -205,7 +202,7 @@ export default function AIAssistant() {
                     {tr('ai.title')}
                   </p>
                   <p className="font-inter text-xs" style={{ color: 'var(--c-3)' }}>
-                    Vault-aware · {myCapsules?.length || 0} capsules · {myCircles?.length || 0} circles
+                    Quick answers · {myCapsules?.length || 0} capsules · {myCircles?.length || 0} circles
                   </p>
                 </div>
                 <div className="ml-auto flex items-center gap-2">

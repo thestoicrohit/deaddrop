@@ -15,7 +15,11 @@ import { getAccount, signMessage } from 'wagmi/actions'
 import { wagmiConfig } from '@/lib/wagmi'
 import { uploadAuthMessage, UPLOAD_AUTH_TTL_MS } from '@/lib/uploadAuthMessage'
 
-const PINATA_GATEWAY = import.meta.env.VITE_PINATA_GATEWAY || 'https://gateway.pinata.cloud/ipfs'
+// Our own Pinata gateway first (fast, only serves files this account pinned),
+// then Pinata's shared public gateway as a slower backup. Not secret: a
+// gateway domain only decides where files are downloaded from.
+const PINATA_GATEWAY = import.meta.env.VITE_PINATA_GATEWAY || 'https://cyan-elderly-herring-655.mypinata.cloud/ipfs'
+const FALLBACK_GATEWAY = 'https://gateway.pinata.cloud/ipfs'
 
 // Matches the server-side cap in api/pin-url.js.
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024 // 25 MB
@@ -138,9 +142,19 @@ export function getGatewayUrl(cid) {
  * @returns {Promise<Blob>}
  */
 export async function fetchBlob(cid) {
-  const res = await fetch(getGatewayUrl(cid))
-  if (!res.ok) throw new Error(`Failed to fetch ${cid} from IPFS gateway (${res.status})`)
-  return res.blob()
+  return (await fetchFromGateways(cid)).blob()
+}
+
+async function fetchFromGateways(cid) {
+  let lastStatus = 0
+  for (const base of [PINATA_GATEWAY, FALLBACK_GATEWAY]) {
+    try {
+      const res = await fetch(`${base}/${cid}`, { signal: AbortSignal.timeout?.(base === PINATA_GATEWAY ? 8000 : 20000) })
+      if (res.ok) return res
+      lastStatus = res.status
+    } catch { /* timeout or network error: try the next gateway */ }
+  }
+  throw new Error(`Failed to fetch ${cid} from IPFS gateway (${lastStatus || 'network error'})`)
 }
 
 /**
@@ -149,7 +163,5 @@ export async function fetchBlob(cid) {
  * @returns {Promise<object>}
  */
 export async function fetchJSON(cid) {
-  const res = await fetch(getGatewayUrl(cid))
-  if (!res.ok) throw new Error(`Failed to fetch ${cid} from IPFS gateway (${res.status})`)
-  return res.json()
+  return (await fetchFromGateways(cid)).json()
 }

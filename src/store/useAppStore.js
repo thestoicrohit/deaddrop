@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 const INITIAL_AI_MESSAGES = [
   {
     role: 'assistant',
-    content: "Hello. I'm watching over your vault. What would you like to explore today?",
+    content: "Hi. I can answer quick questions about your vault: your next check-in, who you've named, and what's in your capsules and safe.",
     timestamp: new Date().toISOString(),
   },
 ]
