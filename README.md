@@ -324,6 +324,19 @@ A few deliberate properties and hardening choices worth understanding before dep
 | Credentials | ERC-721 NFT |
 | Network | Ethereum Sepolia testnet |
 
+### Live contracts (Sepolia)
+
+Deployed 2026-11-29 from `0x0D46040b6EbE5e1De3fF069482Fbbcd145DEfF8C` (block 12234469). Full record: [deployments/sepolia.json](deployments/sepolia.json).
+
+| Contract | Address |
+|---|---|
+| DeadDropVault | [`0x7b55e1f631137B1d9421a8dc306cBE7aD532D4f9`](https://sepolia.etherscan.io/address/0x7b55e1f631137B1d9421a8dc306cBE7aD532D4f9) |
+| DeadDropKeyRegistry | [`0xE670038694844Bc4C29BE963E74Ee3A902571f34`](https://sepolia.etherscan.io/address/0xE670038694844Bc4C29BE963E74Ee3A902571f34) |
+| DeadDropCircles | [`0xFfD4D6c5a443acF7F8E8C2BbD6E0E318a590Ea93`](https://sepolia.etherscan.io/address/0xFfD4D6c5a443acF7F8E8C2BbD6E0E318a590Ea93) |
+| DeadDropCapsules | [`0x76D7223e5990dbA2EAC2fA5137f29655b4eeC0e9`](https://sepolia.etherscan.io/address/0x76D7223e5990dbA2EAC2fA5137f29655b4eeC0e9) |
+| DeadDropSafe | [`0xA0c78C03094C451456E7916de2d532Bf945784e0`](https://sepolia.etherscan.io/address/0xA0c78C03094C451456E7916de2d532Bf945784e0) |
+| DeadDropCredentials | [`0x71B40424A7dA0452BAcfBb2A8b0E5bDc2741F545`](https://sepolia.etherscan.io/address/0x71B40424A7dA0452BAcfBb2A8b0E5bDc2741F545) |
+
 ---
 
 ## Local Setup
