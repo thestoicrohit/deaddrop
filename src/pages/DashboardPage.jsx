@@ -373,7 +373,7 @@ export default function DashboardPage() {
 
   const handlePing = () => {
     if (!isConnected) { toast.error('Connect your wallet to ping.'); return }
-    if (!hasOnChain)  { toast.error('Create your on-chain vault first — head to Legacy.'); return }
+    if (!hasOnChain)  { toast.error('Set up your vault first. You can do it on the Inheritance page.'); return }
     dd.ping()
   }
 
@@ -414,7 +414,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-3">
               <span className="text-lg">👀</span>
               <p className="font-inter text-sm" style={{ color: 'var(--c-4)' }}>
-                You're browsing in preview mode — connect a wallet whenever you're ready to actually store something on-chain.
+                You're looking at a preview. Connect a wallet when you're ready to save something for real.
               </p>
             </div>
             <motion.button
@@ -530,7 +530,7 @@ export default function DashboardPage() {
                       whileHover={{ scale: 1.02, boxShadow: `0 0 24px rgba(${tok(4)},0.3)` }}
                       whileTap={{ scale: 0.97 }}
                     >
-                      {dd.isPending ? 'Confirm in MetaMask…' : dd.isConfirming ? 'Confirming…' : "Ping — I'm here ✓"}
+                      {dd.isPending ? 'Confirm in MetaMask…' : dd.isConfirming ? 'Confirming…' : "I'm still here"}
                     </motion.button>
                   </>
                 )}
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                   <div className="text-center py-8">
                     <span className="text-3xl block mb-2">📭</span>
                     <p className="font-inter text-sm" style={{ color: 'rgba(var(--c-4-rgb),0.5)' }}>
-                      No activity yet — upload a file or create a capsule.
+                      Nothing here yet. Add a file or make a capsule and it will show up here.
                     </p>
                   </div>
                 )}

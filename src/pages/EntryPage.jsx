@@ -392,7 +392,7 @@ function IrisTransition({ active }) {
 }
 
 /* ─── Entry Navbar ──────────────────────────────────────────── */
-function EntryNavbar({ onConnect }) {
+function EntryNavbar({ onConnect, walletConnected }) {
   const navigate = useNavigate()
   return (
     <motion.header
@@ -445,7 +445,7 @@ function EntryNavbar({ onConnect }) {
         whileHover={{ background: `rgba(${tok(4)},0.1)`, borderColor: `rgba(${tok(4)},0.65)`, boxShadow: `0 0 22px rgba(${tok(4)},0.2)` }}
         whileTap={{ scale: 0.97 }}
         transition={{ duration: 0.18 }}
-      >Open Vault</motion.button>
+      >{walletConnected ? 'Open vault' : 'Get started'}</motion.button>
     </motion.header>
   )
 }
@@ -469,41 +469,6 @@ function Counter({ target, suffix = '' }) {
   return <>{val.toLocaleString()}{suffix}</>
 }
 
-/* ─── Stat chip ─────────────────────────────────────────────── */
-function LiveCounters() {
-  const [total, setTotal]   = useState(1245)
-  const [online, setOnline] = useState(121)
-
-  useEffect(() => {
-    const totalTimer = setInterval(() => {
-      setTotal((t) => Math.max(1180, t + (Math.random() < 0.7 ? 1 : 0) * (Math.random() < 0.5 ? 1 : -1)))
-    }, 5000)
-    const onlineTimer = setInterval(() => {
-      setOnline((o) => {
-        const next = o + Math.floor(Math.random() * 9) - 4
-        return Math.min(160, Math.max(90, next))
-      })
-    }, 2200)
-    return () => { clearInterval(totalTimer); clearInterval(onlineTimer) }
-  }, [])
-
-  return (
-    <motion.div className="flex items-center gap-5 mb-6"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
-      <div className="flex items-center gap-2">
-        <span className="w-1.5 h-1.5 rounded-full animate-pulse-dot" style={{ background: 'var(--c-4)', boxShadow: '0 0 6px rgba(var(--c-4-rgb),0.9)' }} />
-        <span className="font-sora text-sm font-semibold" style={{ color: 'var(--c-5)' }}>{online.toLocaleString()}</span>
-        <span className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>online now</span>
-      </div>
-      <span style={{ color: 'rgba(var(--c-4-rgb),0.25)' }}>·</span>
-      <div className="flex items-center gap-2">
-        <span className="font-sora text-sm font-semibold" style={{ color: 'var(--c-5)' }}>{total.toLocaleString()}</span>
-        <span className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>vaults protected</span>
-      </div>
-    </motion.div>
-  )
-}
-
 function Stat({ value, label, delay, isCounter, suffix }) {
   return (
     <motion.div className="flex flex-col gap-0.5"
@@ -516,6 +481,24 @@ function Stat({ value, label, delay, isCounter, suffix }) {
       </span>
       <span className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.45)' }}>{label}</span>
     </motion.div>
+  )
+}
+
+const EASE_EXPO = [0.32, 0.72, 0, 1]
+
+/* One headline line that rises out of an invisible mask. */
+function MaskLine({ children, delay = 0 }) {
+  return (
+    <span className="block overflow-hidden pb-[0.08em]">
+      <motion.span
+        className="block"
+        initial={{ y: '105%' }}
+        animate={{ y: '0%' }}
+        transition={{ delay, duration: 1.1, ease: EASE_EXPO }}
+      >
+        {children}
+      </motion.span>
+    </span>
   )
 }
 
@@ -594,7 +577,7 @@ export default function EntryPage() {
       }} />
 
       <IrisTransition active={transitioning} />
-      <EntryNavbar onConnect={handlePrimary} />
+      <EntryNavbar onConnect={handlePrimary} walletConnected={walletConnected} />
       <EmailCaptureModal open={showEmailModal} onClose={() => setShowEmailModal(false)} destination="/dashboard" />
 
       {/* ── MAIN LAYOUT ── */}
@@ -610,83 +593,64 @@ export default function EntryPage() {
             transition={{ delay: 0.1, duration: 0.5 }}>
             <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: 'var(--c-4)', boxShadow: '0 0 7px rgba(var(--c-4-rgb),0.9)' }} />
             <span className="font-sora text-[10px] tracking-[0.22em] uppercase" style={{ color: 'rgba(var(--c-4-rgb),0.65)' }}>
-              DIGITAL LEGACY VAULT
+              Private by design · Built on Ethereum
             </span>
           </motion.div>
 
           {/* H1 */}
-          <motion.h1
-            className="font-sora font-bold leading-[1.03] tracking-[-0.035em] mb-5"
-            style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.4rem)', color: 'var(--c-5)' }}
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.22, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <h1 className="mb-6" style={{ fontSize: 'clamp(3rem, 6.2vw, 5.6rem)', lineHeight: 0.98, color: 'var(--c-5)' }}>
             {walletConnected ? (
-              <><span style={{ color: 'var(--c-5)' }}>Welcome back,</span><br /><span style={{ color: 'var(--c-4)' }}>{short}</span></>
+              <><MaskLine delay={0.15}>Welcome back,</MaskLine><MaskLine delay={0.27}><em style={{ color: 'var(--c-4)' }}>{short}</em></MaskLine></>
             ) : (
-              <><span style={{ color: 'var(--c-5)' }}>Your memories</span><br /><span style={{ color: 'var(--c-4)' }}>outlive everything.</span></>
+              <><MaskLine delay={0.15}>What you leave</MaskLine><MaskLine delay={0.27}>behind, <em style={{ color: 'var(--c-4)' }}>delivered.</em></MaskLine></>
             )}
-          </motion.h1>
+          </h1>
 
           {/* Subtext */}
           <motion.p
-            className="font-inter leading-relaxed mb-8 max-w-[400px]"
+            className="font-inter leading-relaxed mb-10 max-w-[430px]"
             style={{ fontSize: 'clamp(0.9rem, 1.4vw, 1.05rem)', color: 'rgba(var(--c-4-rgb),0.6)' }}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.38, duration: 0.55 }}
+            initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ delay: 0.45, duration: 0.9, ease: EASE_EXPO }}
           >
             {walletConnected
-              ? 'Every file and capsule is encrypted and on-chain, waiting exactly as you left it.'
-              : 'Encrypted before upload. Owned forever on-chain. Released exactly when you decide.'}
+              ? 'Everything is exactly where you left it, still locked to your wallet.'
+              : 'Letters, photos and funds for the people you love. Locked on your device, kept on Ethereum, and handed over only if you stop checking in.'}
           </motion.p>
 
           {/* CTAs */}
           <motion.div className="flex flex-wrap gap-3 mb-12"
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.52, duration: 0.5 }}>
-            <motion.button
+            transition={{ delay: 0.6, duration: 0.9, ease: EASE_EXPO }}>
+            <button
               onClick={handlePrimary}
-              className="font-sora font-semibold text-sm px-7 py-3 rounded-lg"
-              style={{ background: 'rgba(var(--c-4-rgb),0.1)', color: 'var(--c-4)', border: '1px solid rgba(var(--c-4-rgb),0.38)' }}
-              whileHover={{ background: `rgba(${tok(4)},0.18)`, boxShadow: `0 0 30px rgba(${tok(4)},0.22)`, y: -2 }}
-              whileTap={{ scale: 0.97, y: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="cta-pill group"
+              style={{ background: 'var(--c-5)', color: 'var(--c-0)', boxShadow: '0 10px 40px -12px rgba(var(--c-4-rgb),0.55)' }}
             >
-              {walletConnected ? 'Open Vault' : 'Open My Vault'}
-            </motion.button>
-            <motion.button
+              {walletConnected ? 'Open your vault' : 'Start your vault'}
+              <span className="cta-icon" style={{ background: 'rgba(var(--c-0-rgb),0.12)' }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+              </span>
+            </button>
+            <button
               onClick={handleSecondary}
-              className="font-sora font-semibold text-sm px-7 py-3 rounded-lg"
-              style={{ color: 'rgba(var(--c-5-rgb),0.45)', border: '1px solid rgba(var(--c-5-rgb),0.1)' }}
-              whileHover={{ color: `rgba(${tok(5)},0.88)`, borderColor: `rgba(${tok(5)},0.28)`, y: -2 }}
-              whileTap={{ scale: 0.97, y: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="cta-pill"
+              style={{ padding: '0.75rem 1.4rem', color: 'rgba(var(--c-5-rgb),0.7)', boxShadow: 'inset 0 0 0 1px rgba(var(--c-5-rgb),0.14)' }}
             >
-              {walletConnected ? 'Memory Space' : 'See Demo'}
-            </motion.button>
+              {walletConnected ? 'Memories' : 'Look around first'}
+            </button>
           </motion.div>
-
-          <LiveCounters />
 
           {/* Stats */}
           <motion.div className="flex gap-8 mb-8"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.72 }}>
-            <Stat value="0" label="keys we ever hold" delay={0.72} />
-            <Stat value="AES-256" label="client-side encryption" delay={0.84} />
-            <Stat value="Ethereum" label="immutable on-chain" delay={0.96} />
+            <Stat value="0" label="copies of your key we keep" delay={0.8} />
+            <Stat value="AES-256" label="locked before it leaves you" delay={0.9} />
+            <Stat value="Ethereum" label="no company can delete it" delay={1.0} />
           </motion.div>
 
-          {/* Footer whisper */}
-          <motion.div className="flex items-center gap-2.5"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }}>
-            <div className="w-5 h-px" style={{ background: 'rgba(var(--c-4-rgb),0.2)' }} />
-            <span className="font-inter text-xs italic" style={{ color: 'rgba(var(--c-4-rgb),0.35)' }}>
-              Your keys. Your memories. No one else.
-            </span>
-          </motion.div>
         </div>
 
         {/* ──────── RIGHT: Neural Orb ──────── */}
@@ -741,8 +705,8 @@ export default function EntryPage() {
         <LandingSections
           onPrimary={handlePrimary}
           onSecondary={handleSecondary}
-          primaryLabel="Start my vault — free"
-          secondaryLabel="See it without signing up"
+          primaryLabel="Start your vault"
+          secondaryLabel="Look around first"
         />
       )}
 

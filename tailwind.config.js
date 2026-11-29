@@ -17,8 +17,10 @@ export default {
         'satsuma': '#D1601F',
       },
       fontFamily: {
-        sora: ['Sora', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
+        sora: ['Geist', 'system-ui', 'sans-serif'],
+        display: ['Instrument Serif', 'Georgia', 'serif'],
+        mono: ['Geist Mono', 'ui-monospace', 'monospace'],
+        inter: ['Geist', 'system-ui', 'sans-serif'],
       },
       animation: {
         'aurora': 'aurora 20s ease infinite',

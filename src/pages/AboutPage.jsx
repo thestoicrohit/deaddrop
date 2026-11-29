@@ -140,7 +140,7 @@ export default function AboutPage() {
             transition={{ delay: 0.15, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
             Your memories deserve{' '}
-            <span style={{ color: 'var(--c-4)' }}>better</span>{' '}
+            <em style={{ color: 'var(--c-4)' }}>better</em>{' '}
             than a terms of service.
           </motion.h1>
 
@@ -151,7 +151,7 @@ export default function AboutPage() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.35, duration: 0.6 }}
           >
-            DeadDrop is a blockchain-powered vault for the things that matter most - your memories, your documents, your legacy.
+            DeadDrop keeps the things you’d want passed on: letters, photos, documents and funds. They’re locked to your wallet and released to the people you choose, only when you stop checking in.
           </motion.p>
 
           <motion.button

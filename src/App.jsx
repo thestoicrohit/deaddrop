@@ -31,11 +31,11 @@ import ActivityPage from '@/pages/ActivityPage'
 function PageWrapper({ children }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      // Only `opacity` here: will-change: transform makes this wrapper the
+      initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+      exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+      transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
+      // filter must end as 'none' and only `opacity` here: will-change: transform makes this wrapper the
       // containing block for position:fixed children, which stretched the
       // full-screen background canvas down the whole page.
       style={{ willChange: 'opacity' }}
@@ -145,7 +145,7 @@ export default function App() {
             color: 'var(--c-5)',
             border: '1px solid rgba(var(--c-4-rgb),0.2)',
             backdropFilter: 'blur(10px)',
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: 'Geist, system-ui, sans-serif',
             fontSize: '0.875rem',
             borderRadius: '12px',
           },

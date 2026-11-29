@@ -17,7 +17,7 @@ export const t = {
       about: 'About',
     },
     profiles: {
-      title: 'Your Circles',
+      title: 'Your circles',
       create: 'Create New Profile',
       join: 'Join a Profile',
       empty: "You haven't created any circles yet. Start with your family.",
@@ -26,7 +26,7 @@ export const t = {
     },
     safe: {
       title: 'Private Safe',
-      subtitle: 'Only you can enter. Everything here is encrypted.',
+      subtitle: 'Only your wallet can open this. Not us, not anyone.',
       warning: 'This vault disappears with you unless you assign a legacy beneficiary.',
       noRecovery: "There's no password reset. If you lose this wallet, everything you store here is gone for good.",
       assignLegacy: 'Assign Legacy Beneficiary',
@@ -40,12 +40,12 @@ export const t = {
       },
     },
     memory: {
-      title: 'Memory Space',
-      subtitle: "Every moment you’ve lived deserves to be kept.",
+      title: 'Memories',
+      subtitle: 'Letters, photos and voice notes, sealed until the day you choose.',
       createCapsule: 'Create Capsule',
     },
     legacy: {
-      title: 'Your legacy, on your terms.',
+      title: 'Who gets what, and when.',
       noRecovery: "There's no password reset. If you lose access to this wallet, your vault and everything in it are unrecoverable.",
     },
     ai: {
