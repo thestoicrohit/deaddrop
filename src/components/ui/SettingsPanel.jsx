@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { APP_VERSION, VERSION_UPDATES, VERSION_SINCE } from '@/lib/version'
 import { flushSync } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/store/useAppStore'
@@ -135,6 +136,10 @@ export default function SettingsPanel({ className = 'fixed bottom-12 right-5 z-5
                   style={{ left: reduceMotion ? 20 : 4, background: reduceMotion ? 'var(--c-0)' : 'var(--c-5)' }} />
               </button>
             </label>
+
+            <p className="pt-3 font-inter text-[11px] text-center" style={{ color: 'rgba(var(--c-4-rgb),0.7)', borderTop: '1px solid rgba(var(--c-4-rgb),0.12)' }}>
+              DeadDrop <span className="font-mono" style={{ color: 'var(--c-5)' }}>v{APP_VERSION}</span> · {VERSION_UPDATES} updates since {VERSION_SINCE}
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

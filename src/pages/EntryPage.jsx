@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { APP_VERSION, VERSION_UPDATES, VERSION_SINCE, VERSION_DATE } from '@/lib/version'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useMotionValue } from 'framer-motion'
 import { useAppStore } from '@/store/useAppStore'
@@ -711,7 +712,9 @@ export default function EntryPage() {
         />
       )}
 
-      <div className="pb-10" />
+      <p className="relative z-10 pb-10 pt-6 text-center font-inter text-[11px]" style={{ color: 'rgba(var(--c-4-rgb),0.45)' }}>
+        DeadDrop <span className="font-mono">v{APP_VERSION}</span> · {VERSION_UPDATES} updates since {VERSION_SINCE} · last updated {VERSION_DATE}
+      </p>
     </div>
   )
 }
