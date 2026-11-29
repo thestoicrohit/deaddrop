@@ -20,6 +20,7 @@ import {
 import { SAFE_ADDRESS, SAFE_ABI } from '@/lib/contracts/safe'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : ''
@@ -72,7 +73,7 @@ export function useSafe() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          toast.error(err.shortMessage || err.message || 'Transaction failed')
+          toast.error(friendlyError(err, 'Transaction failed'))
           opts.onError?.()
         },
       }
@@ -81,7 +82,7 @@ export function useSafe() {
 
   // `label` and `cid` must already be ciphertext (see file header).
   function addEntry(category, label, cid) {
-    if (!cid) { toast.error('Encrypt and upload to IPFS first.'); return }
+    if (!cid) { toast.error('Please add the file first.'); return }
     write('addEntry', [category, label, cid], {
       successMsg: 'Entry added to your safe!',
       onSuccess:  refetchEntries,

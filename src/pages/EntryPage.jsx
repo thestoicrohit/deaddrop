@@ -581,7 +581,6 @@ export default function EntryPage() {
   return (
     <div
       className="relative min-h-[100dvh]"
-      style={{ background: 'var(--c-0)' }}
       onMouseMove={handleMouseMove}
     >
       {/* Subtle ambient radial — deep forest */}
@@ -733,7 +732,7 @@ export default function EntryPage() {
             transition={{ delay: 1.45, duration: 0.5 }}
           >
             <p className="font-sora text-[8.5px] tracking-[0.2em] uppercase mb-1" style={{ color: 'rgba(var(--c-4-rgb),0.38)' }}>ON-CHAIN IDENTITY</p>
-            <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-5-rgb),0.7)' }}>Ethereum · IPFS · Chainlink</p>
+            <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-5-rgb),0.7)' }}>Encrypted · Permanent · Automatic</p>
           </motion.div>
         </div>
       </div>

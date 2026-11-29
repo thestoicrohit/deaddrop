@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { motion, useInView } from 'framer-motion'
 import { useAppStore } from '@/store/useAppStore'
 import { useTranslation } from '@/lib/translations'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import SideDecorCanvas from '@/components/ui/SideDecorCanvas'
 import { tok } from '@/lib/themePalette'
 const STATS_COUNTERS = [
@@ -101,8 +100,6 @@ export default function AboutPage() {
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '64px' }}>
       {/* Animated flowing canvas background */}
-      <FlowingCanvas opacity={1} />
-
       {/* Left decorative side art */}
       <div
         className="fixed left-0 top-0 bottom-0 pointer-events-none z-[1]"

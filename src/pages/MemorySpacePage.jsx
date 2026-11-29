@@ -14,7 +14,6 @@ import { uploadBlob, fetchBlob, isIPFSConfigured } from '@/lib/ipfs'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MemorySpacePage — on-chain Memory Capsules (DeadDropCapsules.sol)
@@ -122,7 +121,7 @@ function FilePreview({ file, onClose }) {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="font-sora font-semibold text-base truncate" style={{ color: 'var(--c-5)' }}>{file.name}</h3>
-                <p className="font-inter text-xs mt-0.5" style={{ color: 'var(--c-4)' }}>IPFS · encrypted</p>
+                <p className="font-inter text-xs mt-0.5" style={{ color: 'var(--c-4)' }}>Encrypted storage</p>
               </div>
               <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(var(--c-1-rgb),0.7)', color: 'var(--c-4)' }}>✕</button>
             </div>
@@ -824,8 +823,6 @@ export default function MemorySpacePage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-      <FlowingCanvas />
-
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
 
         {!capsules.contractReady && (

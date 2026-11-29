@@ -18,6 +18,7 @@ import {
 import { CREDENTIALS_ADDRESS, CREDENTIALS_ABI } from '@/lib/contracts/credentials'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : ''
@@ -104,7 +105,7 @@ export function useCredentials() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          toast.error(err.shortMessage || err.message || 'Transaction failed')
+          toast.error(friendlyError(err, 'Transaction failed'))
           opts.onError?.()
         },
       }
@@ -116,7 +117,7 @@ export function useCredentials() {
   // the way circle files / safe entries are encrypted.
   function issueCredential(recipient, credentialType, title, metadataCID) {
     if (!isVerifiedIssuer) { toast.error('Your wallet is not a verified issuer.'); return }
-    if (!metadataCID)      { toast.error('Upload credential metadata to IPFS first.'); return }
+    if (!metadataCID)      { toast.error('Please add the credential details first.'); return }
     write('issueCredential', [recipient, credentialType, title, metadataCID], {
       successMsg: 'Credential issued on-chain!',
     })

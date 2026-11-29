@@ -121,7 +121,7 @@ function FilePreview({ file, onClose }) {
               )}
               <div className="p-3 rounded-xl" style={{ background: 'rgba(var(--c-1-rgb),0.4)' }}>
                 <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>Storage</p>
-                <p className="font-sora font-semibold text-sm mt-0.5" style={{ color: 'var(--c-4)' }}>IPFS · end-to-end encrypted</p>
+                <p className="font-sora font-semibold text-sm mt-0.5" style={{ color: 'var(--c-4)' }}>End-to-end encrypted</p>
               </div>
             </div>
             <div className="flex gap-3 mt-4">

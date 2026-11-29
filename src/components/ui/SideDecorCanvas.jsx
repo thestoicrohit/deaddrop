@@ -372,7 +372,7 @@ export default function SideDecorCanvas({ type = 'hand-left', style = {} }) {
     <canvas
       ref={canvasRef}
       className="w-full h-full block"
-      style={{ display: 'block', ...style }}
+      style={{ display: 'block', opacity: 0.55, ...style }}
     />
   )
 }

@@ -17,6 +17,7 @@ import {
 import { CIRCLES_ADDRESS, CIRCLES_ABI } from '@/lib/contracts/circles'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : ''
@@ -92,7 +93,7 @@ export function useCircles() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          toast.error(err.shortMessage || err.message || 'Transaction failed')
+          toast.error(friendlyError(err, 'Transaction failed'))
           opts.onError?.()
         },
       }
@@ -143,7 +144,7 @@ export function useCircles() {
   // `cid` must already be the IPFS CID of an AES-256-GCM encrypted blob — see
   // src/lib/crypto.js (encryptBlob) and src/lib/ipfs.js (uploadBlob).
   function uploadFile(circleId, name, cid, fileType, size) {
-    if (!cid) { toast.error('Upload to IPFS first.'); return }
+    if (!cid) { toast.error('Please add the file first.'); return }
     write('uploadFile', [circleId, name, cid, fileType || '', BigInt(size || 0)], {
       successMsg: 'File added to circle!',
     })

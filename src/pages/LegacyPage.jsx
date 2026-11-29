@@ -10,7 +10,6 @@ import { formatEther }         from 'viem'
 import { hexlify, getBytes }   from 'ethers'
 import { format, differenceInDays } from 'date-fns'
 import toast                   from 'react-hot-toast'
-import FlowingCanvas            from '@/components/ui/FlowingCanvas'
 import SideDecorCanvas          from '@/components/ui/SideDecorCanvas'
 import {
   IDENTITY_MESSAGE,
@@ -61,7 +60,7 @@ function TxBadge({ isPending, isConfirming, txHash }) {
           {isPending ? 'Awaiting signature…' : 'Confirming on Sepolia…'}
         </>
       ) : (
-        <>✓ Confirmed on-chain</>
+        <>✓ Saved permanently</>
       )}
     </motion.div>
   )
@@ -255,7 +254,6 @@ export default function LegacyPage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-      <FlowingCanvas />
       <div className="fixed top-0 left-0 h-full pointer-events-none"
         style={{ width: 'clamp(140px, 16vw, 260px)', zIndex: 1, opacity: 0.8 }}>
         <SideDecorCanvas type="hand-left" />

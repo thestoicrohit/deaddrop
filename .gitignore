@@ -58,3 +58,7 @@ deployments/localhost.json
 
 # Session scratch artifacts
 scratch/
+
+# Personal files kept in the project folder - never commit
+ss and secret codes/
+special pins/

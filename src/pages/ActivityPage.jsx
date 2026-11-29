@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { formatDistanceToNow, format } from 'date-fns'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import { useActivity, describeActivity } from '@/hooks/useActivity'
 import { notDeployedMsg } from '@/lib/notDeployed'
 
@@ -66,8 +65,6 @@ export default function ActivityPage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-      <FlowingCanvas />
-
       <div className="relative z-10 max-w-3xl mx-auto px-4 py-8">
 
         {/* Header */}
@@ -144,7 +141,7 @@ export default function ActivityPage() {
               className="w-10 h-10 rounded-full border-2 border-t-transparent"
               style={{ borderColor: 'var(--c-4)', borderTopColor: 'transparent' }}
             />
-            <p className="font-inter text-sm" style={{ color: 'var(--c-4)' }}>Fetching on-chain events…</p>
+            <p className="font-inter text-sm" style={{ color: 'var(--c-4)' }}>Loading activity…</p>
           </motion.div>
         ) : grouped.length === 0 ? (
           <motion.div

@@ -19,7 +19,8 @@ import {
 } from 'wagmi'
 import { KEY_REGISTRY_ADDRESS, KEY_REGISTRY_ABI } from '@/lib/contracts/keyRegistry'
 import toast from 'react-hot-toast'
-import { notDeployedMsg } from '@/lib/notDeployed'
+import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : ''
@@ -79,7 +80,7 @@ export function useKeyRegistry() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          toast.error(err.shortMessage || err.message || 'Transaction failed')
+          toast.error(friendlyError(err, 'Transaction failed'))
           opts.onError?.()
         },
       }

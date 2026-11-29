@@ -4,8 +4,8 @@ import { motion, AnimatePresence }      from 'framer-motion'
 import { useConnect, useAccount }       from 'wagmi'
 import { injected }                     from 'wagmi/connectors'
 import { useAppStore }                  from '@/store/useAppStore'
-import AuroraBackground                 from '@/components/ui/AuroraBackground'
-import toast                            from 'react-hot-toast'
+import toast                            from 'react-hot-toast'
+import { friendlyError } from '@/lib/friendlyError'
 
 const STEP_LABELS = ['Connect', 'Profile', 'PIN']
 const DEMO_ADDR   = '0x3f7a9b2d4e1c8f5a6b0d9e2c7f4a1b8e5c2d9f6a'
@@ -113,7 +113,7 @@ export default function ConnectPage() {
           if (err.message?.includes('rejected')) {
             toast.error('Connection rejected.')
           } else {
-            toast.error(err.shortMessage || err.message || 'Connection failed.')
+            toast.error(friendlyError(err, 'Connection failed.'))
           }
         },
       }
@@ -145,8 +145,6 @@ export default function ConnectPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center">
-      <AuroraBackground />
-
       <div className="relative z-10 w-full max-w-md px-4">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

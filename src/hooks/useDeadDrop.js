@@ -7,7 +7,8 @@ import {
 import { parseEther }       from 'viem'
 import { VAULT_ADDRESS as CONTRACT_ADDRESS, VAULT_ABI as DEADDROP_ABI } from '@/lib/contracts/vault'
 import toast from 'react-hot-toast'
-import { notDeployedMsg } from '@/lib/notDeployed'
+import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 function shortHash(hash) {
@@ -202,7 +203,7 @@ export function useDeadDrop() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          const msg = err.shortMessage || err.message || 'Transaction failed'
+          const msg = friendlyError(err, 'Transaction failed')
           toast.error(msg)
           opts.onError?.()
         },

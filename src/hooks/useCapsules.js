@@ -16,6 +16,7 @@ import {
 import { CAPSULES_ADDRESS, CAPSULES_ABI } from '@/lib/contracts/capsules'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 function shortHash(hash) {
   return hash ? `${hash.slice(0, 10)}…` : ''
@@ -93,7 +94,7 @@ export function useCapsules() {
           opts.onSuccess?.()
         },
         onError: (err) => {
-          toast.error(err.shortMessage || err.message || 'Transaction failed')
+          toast.error(friendlyError(err, 'Transaction failed'))
           opts.onError?.()
         },
       }
@@ -125,7 +126,7 @@ export function useCapsules() {
 
   // `cid` must already be the IPFS CID of an AES-256-GCM encrypted blob.
   function addContent(capsuleId, itemType, cid, label) {
-    if (!cid) { toast.error('Upload to IPFS first.'); return }
+    if (!cid) { toast.error('Please add the file first.'); return }
     write('addContent', [capsuleId, itemType, cid, label || ''], {
       successMsg: 'Content added to capsule!',
     })

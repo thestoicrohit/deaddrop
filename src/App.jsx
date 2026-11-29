@@ -8,6 +8,7 @@ import { useWalletSync } from '@/hooks/useWalletSync'
 // Layout
 import Navbar from '@/components/layout/Navbar'
 import SettingsPanel from '@/components/ui/SettingsPanel'
+import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import AIAssistant from '@/components/ui/AIAssistant'
 
 // Pages
@@ -121,10 +122,14 @@ export default function App() {
       <ThemeInitializer />
       <GlassPointer />
       <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+        {/* `isolate` makes this the stacking context, so the background
+            canvas (z-index -1) paints above the page colour but under
+            every page's content. */}
         <div
-          className="min-h-screen transition-colors duration-400"
+          className="relative isolate min-h-screen transition-colors duration-400"
           style={{ backgroundColor: 'var(--bg-primary)' }}
         >
+          <FlowingCanvas />
           <AppRoutes />
         </div>
         <SettingsPanel />

@@ -10,7 +10,6 @@ import { useActivity } from '@/hooks/useActivity'
 import { formatDistanceToNow } from 'date-fns'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import SideDecorCanvas from '@/components/ui/SideDecorCanvas'
 import { DEMO_CIRCLES, DEMO_NOTICE } from '@/lib/demoData'
 import { tok } from '@/lib/themePalette'
@@ -451,8 +450,6 @@ export default function ProfilesPage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-
-      <FlowingCanvas />
 
       <div className="fixed top-0 left-0 h-full pointer-events-none"
         style={{ width: 'clamp(130px, 15vw, 240px)', zIndex: 1, opacity: 0.75 }}>

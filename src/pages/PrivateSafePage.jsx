@@ -12,10 +12,10 @@ import {
 import { uploadBlob, fetchBlob, isIPFSConfigured } from '@/lib/ipfs'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import SideDecorCanvas from '@/components/ui/SideDecorCanvas'
 import { DEMO_SAFE_SECTIONS, DEMO_NOTICE } from '@/lib/demoData'
 import { tok } from '@/lib/themePalette'
+import { friendlyError } from '@/lib/friendlyError'
 
 // ── Tiny UID (local-only, for unsaved form rows before they exist on-chain) ──
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4)
@@ -134,7 +134,7 @@ function FilePreview({ file, onClose }) {
               )}
               <div className="p-3 rounded-xl" style={{ background: 'rgba(var(--c-1-rgb),0.4)' }}>
                 <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>Storage</p>
-                <p className="font-sora font-semibold text-sm mt-0.5" style={{ color: 'var(--c-4)' }}>IPFS · encrypted</p>
+                <p className="font-sora font-semibold text-sm mt-0.5" style={{ color: 'var(--c-4)' }}>Encrypted storage</p>
               </div>
             </div>
             <div className="flex gap-3 mt-4">
@@ -979,7 +979,7 @@ export default function PrivateSafePage() {
       const key = await deriveSafeKey(signature)
       setSafeKey(key)
     } catch (err) {
-      toast.error(err.shortMessage || err.message || 'Signature rejected — cannot unlock safe.')
+      toast.error(friendlyError(err, 'Signature rejected — cannot unlock safe.'))
     } finally {
       setUnlocking(false)
     }
@@ -1026,7 +1026,6 @@ export default function PrivateSafePage() {
             {showLock && <VaultLock onUnlock={() => setShowLock(false)} />}
           </AnimatePresence>
 
-          {!showLock && <FlowingCanvas />}
           {!showLock && (
             <div className="fixed top-0 right-0 h-full pointer-events-none" style={{ width: 'clamp(100px, 12vw, 200px)', zIndex: 1, opacity: 0.82 }}>
               <SideDecorCanvas type="data-stream" />

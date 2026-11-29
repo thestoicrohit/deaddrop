@@ -1,211 +1,158 @@
 import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAppStore } from '@/store/useAppStore'
-import { palette, tameForLight } from '@/lib/themePalette'
+import { palette } from '@/lib/themePalette'
 
 /**
- * FlowingCanvas — dramatic live aurora / northern-lights background
- * Three-layer system:
- *  1) Wide glowing ribbon bands (the aurora curtains)
- *  2) Bright particle streams riding the bands
- *  3) Ambient radial bloom orbs
+ * FlowingCanvas — the one calm ambient background behind every page.
+ * Rendered once in App.jsx (not per page), so it never restarts on
+ * navigation. Each route has its own "mood" — drift direction, colour
+ * mix and where the soft glows sit — and the canvas eases toward it
+ * when you switch pages, so the background shifts a little instead of
+ * jumping.
  *
- * Canvas is TRANSPARENT — the page's dark CSS background shows through.
- * This lets backdrop-filter blur on glass-cards work correctly.
+ * Kept deliberately subtle: a few faint glows and small drifting specks.
+ * Transparent, so the page colour (and glass blur) shows through.
  */
+
+// angle: drift direction (radians); tint: 0 = sage specks → 1 = mint specks;
+// gx/gy: where the main glow sits (fractions of the viewport).
+const MOODS = {
+  '/':              { angle: -0.15, tint: 0.55, gx: 0.72, gy: 0.45 },
+  '/dashboard':     { angle:  0.10, tint: 0.35, gx: 0.25, gy: 0.20 },
+  '/profiles':      { angle: -0.45, tint: 0.60, gx: 0.80, gy: 0.30 },
+  '/memory':        { angle:  0.35, tint: 0.75, gx: 0.20, gy: 0.70 },
+  '/safe':          { angle:  1.45, tint: 0.20, gx: 0.50, gy: 0.15 },
+  '/legacy':        { angle: -0.80, tint: 0.45, gx: 0.70, gy: 0.75 },
+  '/claim':         { angle:  0.60, tint: 0.65, gx: 0.30, gy: 0.40 },
+  '/about':         { angle: -0.25, tint: 0.50, gx: 0.50, gy: 0.60 },
+  '/activity':      { angle:  0.20, tint: 0.30, gx: 0.85, gy: 0.55 },
+  '/organizations': { angle: -0.60, tint: 0.40, gx: 0.15, gy: 0.35 },
+}
+const DEFAULT_MOOD = { angle: 0, tint: 0.5, gx: 0.5, gy: 0.4 }
+const moodFor = (path) => MOODS[path] || MOODS['/' + path.split('/')[1]] || DEFAULT_MOOD
+
+const SPECKS = 70
+
 export default function FlowingCanvas() {
   const canvasRef = useRef(null)
-  const rafRef    = useRef(null)
-
+  const targetRef = useRef(DEFAULT_MOOD)
+  const redrawRef = useRef(null)
+  const { pathname } = useLocation()
   const theme = useAppStore((s) => s.theme)
   const reduceMotion = useAppStore((s) => s.reduceMotion)
+
+  // New page → new target mood; the draw loop eases toward it.
   useEffect(() => {
-    const P = palette(theme)
+    targetRef.current = moodFor(pathname)
+    redrawRef.current?.()
+  }, [pathname])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    let W = window.innerWidth
-    let H = window.innerHeight
+    const ctx = canvas.getContext('2d')
+    const P = palette(theme)
+    const strength = P.light ? 0.7 : 1
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    let W = 0, H = 0, raf = 0
 
     const setSize = () => {
       W = window.innerWidth
       H = window.innerHeight
-      canvas.width  = W * dpr
+      canvas.width = W * dpr
       canvas.height = H * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      tameForLight(ctx, P, 0.4) // resizing resets context state
     }
-
-    const ctx = canvas.getContext('2d')
     setSize()
-    window.addEventListener('resize', setSize)
 
-    // ── Palette ──────────────────────────────────────────────────────────
-    const SAGE   = P.sageArr
-    const MINT   = P.mintArr
-    const FOREST = P.forestArr
-    const COLS   = [SAGE, MINT, SAGE, FOREST, MINT, SAGE, FOREST]
-
-    // ── Layer 1: Aurora ribbon bands ─────────────────────────────────────
-    // Wide horizontal gradient sheets that move slowly — the curtain effect
-    const RIBBON_COUNT = 8
-    const ribbons = Array.from({ length: RIBBON_COUNT }, (_, i) => {
-      const col = COLS[i % COLS.length]
-      return {
-        col,
-        yFrac:   (i + 0.5) / RIBBON_COUNT,
-        height:  H * (0.18 + Math.random() * 0.22),   // 18–40% screen height
-        amp:     50 + Math.random() * 90,              // vertical drift range
-        speed:   0.002 + Math.random() * 0.004,        // drift speed
-        phase:   Math.random() * Math.PI * 2,
-        alpha:   0.045 + Math.random() * 0.045,        // 0.045–0.09 per band
-        waveAmp: 15 + Math.random() * 25,              // horizontal waviness
-        waveF:   0.0015 + Math.random() * 0.002,       // horizontal wave freq
-      }
-    })
-
-    // ── Layer 2: Particle streams ─────────────────────────────────────────
-    const STREAMS = 7
-    const PPS     = 70   // particles per stream
-
-    const streams = Array.from({ length: STREAMS }, (_, si) => {
-      const col = COLS[si % COLS.length]
-      return {
-        col,
-        yFrac: (si + 1) / (STREAMS + 1),
-        amp:   80 + Math.random() * 160,
-        freq:  0.0014 + Math.random() * 0.0026,
-        phase: Math.random() * Math.PI * 2,
-        particles: Array.from({ length: PPS }, (_, pi) => ({
-          x:     (W / PPS) * pi + Math.random() * (W / PPS),
-          yOff:  (Math.random() - 0.5) * 70,
-          spd:   0.35 + Math.random() * 0.75,
-          size:  1.6 + Math.random() * 3.8,   // 1.6–5.4 px  (was 0.6–2.8)
-          alpha: 0.40 + Math.random() * 0.48, // 0.40–0.88   (was 0.08–0.46)
-          phase: Math.random() * Math.PI * 2,
-        })),
-      }
-    })
-
-    // ── Layer 3: Ambient bloom orbs ───────────────────────────────────────
-    const orbs = Array.from({ length: 6 }, () => ({
-      x:     Math.random() * W,
-      y:     Math.random() * H,
-      r:     150 + Math.random() * 280,
-      alpha: 0.06 + Math.random() * 0.09,
-      dx:    (Math.random() - 0.5) * 0.25,
-      dy:    (Math.random() - 0.5) * 0.15,
-      col:   COLS[Math.floor(Math.random() * 3)],
+    const mood = { ...targetRef.current }
+    const specks = Array.from({ length: SPECKS }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: 0.6 + Math.random() * 1.6,
+      speed: 0.08 + Math.random() * 0.22,
+      alpha: 0.12 + Math.random() * 0.3,
+      phase: Math.random() * Math.PI * 2,
+      mix: Math.random(),
     }))
+    let t = 0
 
-    let time = 0
+    const lerp = (a, b, k) => a + (b - a) * k
+    const mixRgb = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k))).join(',')
 
-    // ─────────────────────────────────────────────────────────────────────
-    function draw() {
-      // Transparent clear — CSS background colour shows through
+    function frame(instant) {
+      const target = targetRef.current
+      const k = instant ? 1 : 0.02
+      // ease toward the page's mood (shortest way round for the angle)
+      let da = target.angle - mood.angle
+      da = Math.atan2(Math.sin(da), Math.cos(da))
+      mood.angle += da * k
+      mood.tint = lerp(mood.tint, target.tint, k)
+      mood.gx = lerp(mood.gx, target.gx, k)
+      mood.gy = lerp(mood.gy, target.gy, k)
+
       ctx.clearRect(0, 0, W, H)
 
-      // ── 1. Aurora ribbon bands ──────────────────────────────────────────
-      ribbons.forEach(rb => {
-        const cy   = rb.yFrac * H + Math.sin(time * rb.speed + rb.phase) * rb.amp
-        const halfH = rb.height / 2
-
-        // Vertical soft-edge gradient (transparent → colour → transparent)
-        const grad = ctx.createLinearGradient(0, cy - halfH * 1.4, 0, cy + halfH * 1.4)
-        const [r, g, b] = rb.col
-        grad.addColorStop(0,    `rgba(${r},${g},${b},0)`)
-        grad.addColorStop(0.25, `rgba(${r},${g},${b},${rb.alpha * 0.55})`)
-        grad.addColorStop(0.5,  `rgba(${r},${g},${b},${rb.alpha})`)
-        grad.addColorStop(0.75, `rgba(${r},${g},${b},${rb.alpha * 0.55})`)
-        grad.addColorStop(1,    `rgba(${r},${g},${b},0)`)
-
-        // Wavy band path (8 segments — cheap + good-looking)
-        ctx.beginPath()
-        const SEG = 8
-        // Top edge
-        for (let s = 0; s <= SEG; s++) {
-          const x = (s / SEG) * W
-          const wy = Math.sin(x * rb.waveF + time * 0.7 + rb.phase) * rb.waveAmp
-          if (s === 0) ctx.moveTo(x, cy - halfH + wy)
-          else         ctx.lineTo(x, cy - halfH + wy)
-        }
-        // Bottom edge (reversed)
-        for (let s = SEG; s >= 0; s--) {
-          const x = (s / SEG) * W
-          const wy = Math.sin(x * rb.waveF * 1.4 + time * 0.5 + rb.phase + 1.2) * rb.waveAmp
-          ctx.lineTo(x, cy + halfH + wy)
-        }
-        ctx.closePath()
+      // Soft glows: one main (moves with the mood) and one counter-glow.
+      const glows = [
+        { x: mood.gx * W + Math.sin(t * 0.3) * 30, y: mood.gy * H + Math.cos(t * 0.25) * 24, r: Math.max(W, H) * 0.45, rgb: P.forest, a: 0.16 },
+        { x: (1 - mood.gx) * W, y: (1 - mood.gy) * H, r: Math.max(W, H) * 0.35, rgb: P.sage, a: 0.06 },
+      ]
+      for (const g of glows) {
+        const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r)
+        grad.addColorStop(0, `rgba(${g.rgb},${g.a * strength})`)
+        grad.addColorStop(1, `rgba(${g.rgb},0)`)
         ctx.fillStyle = grad
-        ctx.fill()
-      })
+        ctx.fillRect(0, 0, W, H)
+      }
 
-      // ── 2. Ambient bloom orbs ───────────────────────────────────────────
-      orbs.forEach(orb => {
-        orb.x += orb.dx;  orb.y += orb.dy
-        if (orb.x < -orb.r) orb.x = W + orb.r
-        if (orb.x > W + orb.r) orb.x = -orb.r
-        if (orb.y < -orb.r) orb.y = H + orb.r
-        if (orb.y > H + orb.r) orb.y = -orb.r
-
-        const [r, g, b] = orb.col
-        const g2 = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r)
-        g2.addColorStop(0, `rgba(${r},${g},${b},${orb.alpha})`)
-        g2.addColorStop(1, 'transparent')
-        ctx.fillStyle = g2
+      // Drifting specks
+      const dx = Math.cos(mood.angle), dy = Math.sin(mood.angle)
+      for (const s of specks) {
+        if (!instant) {
+          const wobble = Math.sin(t * 0.8 + s.phase) * 0.15
+          s.x += (dx - dy * wobble) * s.speed
+          s.y += (dy + dx * wobble) * s.speed
+          if (s.x < -10) s.x = W + 10; else if (s.x > W + 10) s.x = -10
+          if (s.y < -10) s.y = H + 10; else if (s.y > H + 10) s.y = -10
+        }
+        const twinkle = 0.7 + 0.3 * Math.sin(t * 0.6 + s.phase)
+        const rgb = mixRgb(P.sageArr, P.mintArr, Math.min(1, s.mix * 0.6 + mood.tint * 0.6))
         ctx.beginPath()
-        ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2)
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(${rgb},${s.alpha * twinkle * strength})`
         ctx.fill()
-      })
+      }
 
-      // ── 3. Particle streams ─────────────────────────────────────────────
-      streams.forEach(stream => {
-        const [r, g, b] = stream.col
-        stream.particles.forEach(p => {
-          p.x += p.spd
-          if (p.x > W + 8) p.x = -8
-
-          const yBase = stream.yFrac * H
-          const y = yBase
-            + Math.sin(p.x * stream.freq + time + p.phase)        * stream.amp
-            + Math.sin(p.x * stream.freq * 2.3 + time * 0.65)     * (stream.amp * 0.25)
-            + p.yOff
-
-          if (y < -10 || y > H + 10) return
-
-          const pulse = 0.62 + 0.38 * Math.sin(time * 0.55 + p.phase)
-          const a     = p.alpha * pulse
-
-          // All particles > 1.8 px get strong glow
-          if (p.size > 1.8) {
-            ctx.shadowBlur  = p.size * 5.5
-            ctx.shadowColor = `rgba(${r},${g},${b},0.9)`
-          }
-          ctx.beginPath()
-          ctx.arc(p.x, y, p.size, 0, Math.PI * 2)
-          ctx.fillStyle = `rgba(${r},${g},${b},${a})`
-          ctx.fill()
-          ctx.shadowBlur = 0
-        })
-      })
-
-      time += 0.007
-      if (!reduceMotion) rafRef.current = requestAnimationFrame(draw)
+      t += 0.01
     }
 
-    draw()
+    function loop() {
+      if (!document.hidden) frame(false)
+      raf = requestAnimationFrame(loop)
+    }
 
+    // Reduced motion: one still frame, redrawn (at the new mood) on page change.
+    redrawRef.current = reduceMotion ? () => frame(true) : null
+    if (reduceMotion) frame(true)
+    else loop()
+
+    const onResize = () => { setSize(); if (reduceMotion) frame(true) }
+    window.addEventListener('resize', onResize)
     return () => {
-      cancelAnimationFrame(rafRef.current)
-      window.removeEventListener('resize', setSize)
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
+      redrawRef.current = null
     }
   }, [theme, reduceMotion])
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 w-full h-full pointer-events-none"
-      style={{ zIndex: 0 }}
+      style={{ zIndex: -1 }}
     />
   )
 }

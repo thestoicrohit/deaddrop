@@ -9,7 +9,6 @@ import { uploadJSON, getGatewayUrl, isIPFSConfigured } from '@/lib/ipfs'
 import { format } from 'date-fns'
 import toast from 'react-hot-toast'
 import { notDeployedMsg } from '@/lib/notDeployed'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // OrganizationsPage — issuer dashboard for DeadDropCredentials.sol
@@ -212,7 +211,7 @@ function CredentialRow({ cred, variant, onRevoke, index }) {
           <p className="font-sora font-semibold text-sm" style={{ color: 'var(--c-5)' }}>{cred.title || cred.credentialType}</p>
           {cred.revoked
             ? <span className="font-inter text-xs px-2 py-0.5 rounded-full" style={{ color: '#D1601F', background: 'rgba(209,96,31,0.12)' }}>Revoked</span>
-            : <span className="badge-cobalt flex items-center gap-1">✓ On-chain</span>}
+            : <span className="badge-cobalt flex items-center gap-1">✓ Verified</span>}
         </div>
         <p className="font-inter text-xs mt-0.5 font-mono" style={{ color: 'var(--c-4)' }}>
           {variant === 'issued' ? `to ${shortAddr(cred.recipient)}` : `from ${shortAddr(cred.issuer)}`}
@@ -267,7 +266,6 @@ export default function OrganizationsPage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-      <FlowingCanvas />
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
 
         {!credentials.contractReady && (

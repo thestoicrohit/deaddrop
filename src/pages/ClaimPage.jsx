@@ -8,10 +8,10 @@ import { VAULT_ADDRESS, VAULT_ABI }     from '@/lib/contracts/vault'
 import { useOwnerCircles }              from '@/hooks/useCircles'
 import { useOwnerCapsules }             from '@/hooks/useCapsules'
 import { useAllSafeEntries }            from '@/hooks/useSafe'
-import AuroraBackground                 from '@/components/ui/AuroraBackground'
 import { format }                       from 'date-fns'
 import toast                            from 'react-hot-toast'
-import { notDeployedMsg } from '@/lib/notDeployed'
+import { notDeployedMsg } from '@/lib/notDeployed'
+import { friendlyError } from '@/lib/friendlyError'
 
 // ── Vault reads for an arbitrary owner address ─────────────────────────────────
 function useVaultLookup(ownerAddr) {
@@ -144,7 +144,7 @@ function VerificationStep({ onVerify }) {
               <div className="flex flex-col items-center gap-2 p-4 rounded-xl"
                 style={{ background: 'rgba(74,158,106,0.08)', border: '1px solid rgba(74,158,106,0.2)' }}>
                 <span className="text-3xl">✓</span>
-                <p className="font-sora font-semibold" style={{ color: '#4a9e6a' }}>Vault found on-chain</p>
+                <p className="font-sora font-semibold" style={{ color: '#4a9e6a' }}>Vault found</p>
                 <div className="flex items-center gap-2 mt-1">
                   <div
                     className="px-3 py-1 rounded-full text-xs font-inter"
@@ -274,7 +274,7 @@ function MemoryPortrait({ ownerAddr, circles, capsules, safeEntries, info, cids,
     <div className="glass-card p-6" style={{ borderColor: 'rgba(var(--c-4-rgb),0.3)' }}>
       <div className="flex items-center gap-3 mb-4">
         <span className="badge-cobalt">AI Memory Portrait</span>
-        <span className="font-inter text-xs" style={{ color: 'var(--c-4)' }}>Generated from on-chain data</span>
+        <span className="font-inter text-xs" style={{ color: 'var(--c-4)' }}>Generated from the blockchain record</span>
       </div>
       {isLoading ? (
         <div className="flex items-center gap-2">
@@ -283,7 +283,7 @@ function MemoryPortrait({ ownerAddr, circles, capsules, safeEntries, info, cids,
             className="w-4 h-4 rounded-full border-2 border-t-transparent flex-shrink-0"
             style={{ borderColor: 'var(--c-4)', borderTopColor: 'transparent' }}
           />
-          <p className="font-inter text-sm" style={{ color: 'var(--c-4)' }}>Reading on-chain data…</p>
+          <p className="font-inter text-sm" style={{ color: 'var(--c-4)' }}>Looking up the vault…</p>
         </div>
       ) : (
         <p className="font-inter text-sm leading-relaxed" style={{ color: 'var(--c-5)' }}>
@@ -351,7 +351,7 @@ function ReleasePortal({ ownerAddr }) {
       { address: VAULT_ADDRESS, abi: VAULT_ABI, functionName: 'claimLegacy', args: [ownerAddr] },
       {
         onSuccess: (hash) => toast.success(`Legacy released! Withdraw your share next. (${hash.slice(0, 10)}…)`),
-        onError:   (err)  => toast.error(err.shortMessage || err.message || 'Release failed'),
+        onError:   (err)  => toast.error(friendlyError(err, 'Release failed')),
       }
     )
   }
@@ -368,7 +368,7 @@ function ReleasePortal({ ownerAddr }) {
       { address: VAULT_ADDRESS, abi: VAULT_ABI, functionName: 'withdraw', args: [] },
       {
         onSuccess: (hash) => toast.success(`Withdrawal sent to your wallet! (${hash.slice(0, 10)}…)`),
-        onError:   (err)  => toast.error(err.shortMessage || err.message || 'Withdrawal failed'),
+        onError:   (err)  => toast.error(friendlyError(err, 'Withdrawal failed')),
       }
     )
   }
@@ -661,8 +661,6 @@ export default function ClaimPage() {
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-start px-4" style={{ paddingTop: '80px' }}>
-      <AuroraBackground />
-
       <div className="relative z-10 w-full max-w-2xl py-12">
         {!verified ? (
           <motion.div

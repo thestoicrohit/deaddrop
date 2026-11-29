@@ -12,7 +12,6 @@ import { CIRCLES_ADDRESS, CIRCLES_ABI } from '@/lib/contracts/circles'
 import { CAPSULES_ADDRESS, CAPSULES_ABI } from '@/lib/contracts/capsules'
 import { formatDistanceToNow, format, differenceInDays } from 'date-fns'
 import toast from 'react-hot-toast'
-import FlowingCanvas from '@/components/ui/FlowingCanvas'
 import { tok } from '@/lib/themePalette'
 
 // ── Greeting ──────────────────────────────────────────────────────────────────
@@ -383,8 +382,6 @@ export default function DashboardPage() {
 
   return (
     <div className="relative min-h-screen" style={{ paddingTop: '80px' }}>
-      <FlowingCanvas />
-
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-8">
 
         {/* Header */}
@@ -487,7 +484,7 @@ export default function DashboardPage() {
                   </div>
                   <div>
                     <h2 className="font-sora font-semibold text-base" style={{ color: 'var(--c-5)' }}>Alive Ping</h2>
-                    <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>On-chain inactivity monitor</p>
+                    <p className="font-inter text-xs" style={{ color: 'rgba(var(--c-4-rgb),0.6)' }}>Checks that you’re still active</p>
                   </div>
                 </div>
 
@@ -584,7 +581,7 @@ export default function DashboardPage() {
                 </div>
                 {activityLoading ? (
                   <div className="text-center py-8">
-                    <p className="font-inter text-sm" style={{ color: 'rgba(var(--c-4-rgb),0.5)' }}>Loading on-chain activity…</p>
+                    <p className="font-inter text-sm" style={{ color: 'rgba(var(--c-4-rgb),0.5)' }}>Loading activity…</p>
                   </div>
                 ) : recentActivity.length > 0 ? (
                   <div className="space-y-3">
